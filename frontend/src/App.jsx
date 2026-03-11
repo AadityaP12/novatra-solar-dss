@@ -37,18 +37,20 @@ const scenarioDot   = { pessimistic: "#f97316", base: "#2563eb", optimistic: "#1
 // ── Styles (CSS-in-JS object map) ──────────────────────────────────────────────
 
 const S = {
-  // Page shell
+  // Results page shell — full viewport width
   page: {
     minHeight: "100vh",
+    width: "100%",
     background: "#fafaf9",
     fontFamily: "'DM Sans', 'Helvetica Neue', sans-serif",
     color: "#1c1917",
+    boxSizing: "border-box",
   },
-  // Narrow centred column
+  // Results page — full-width centred column
   container: {
-    maxWidth: 640,
+    maxWidth: 960,
     margin: "0 auto",
-    padding: "48px 24px 80px",
+    padding: "48px 48px 80px",
   },
 
   // ── Form page ──
@@ -237,7 +239,7 @@ const S = {
   metricsGrid: {
     display: "grid",
     gridTemplateColumns: "1fr 1fr 1fr",
-    gap: 12,
+    gap: 16,
     marginBottom: 4,
   },
   metricCard: {
@@ -330,7 +332,155 @@ const S = {
   },
   detailKey: { color: "#78716c" },
   detailVal: { fontWeight: 500 },
+  // ── Two-column form layout ──
+  formPage: {
+    minHeight: "100vh",
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    fontFamily: "'DM Sans', 'Helvetica Neue', sans-serif",
+    color: "#1c1917",
+  },
+  formCol: {
+    background: "#fafaf9",
+    padding: "48px 48px 80px",
+    overflowY: "auto",
+    minHeight: "100vh",
+    boxSizing: "border-box",
+  },
+  illustrationCol: {
+    background: "#f0f9ff",
+    position: "sticky",
+    top: 0,
+    height: "100vh",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "40px 36px",
+    borderLeft: "1.5px solid #e0f2fe",
+  },
+  captionTitle: {
+    fontSize: 15,
+    fontWeight: 700,
+    color: "#1c1917",
+    marginTop: 24,
+    marginBottom: 8,
+    letterSpacing: "-0.01em",
+    textAlign: "center",
+  },
+  captionSub: {
+    fontSize: 13,
+    color: "#78716c",
+    lineHeight: 1.65,
+    maxWidth: 260,
+    textAlign: "center",
+    margin: "0 auto",
+  },
 };
+
+// ── SVG Illustration ───────────────────────────────────────────────────────────
+
+function RooftopIllustration() {
+  const sunAngles = [0, 45, 90, 135, 180, 225, 270, 315];
+  return (
+    <svg viewBox="0 0 420 340" fill="none" xmlns="http://www.w3.org/2000/svg"
+      style={{ width: "100%", height: "100%", maxHeight: 360 }}>
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#e0f2fe" />
+          <stop offset="100%" stopColor="#f0f9ff" />
+        </linearGradient>
+        <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#1e3a5f" />
+          <stop offset="100%" stopColor="#1e40af" />
+        </linearGradient>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fef3c7" />
+          <stop offset="100%" stopColor="#fde68a" />
+        </linearGradient>
+        <radialGradient id="sun" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#fef08a" />
+          <stop offset="100%" stopColor="#fbbf24" />
+        </radialGradient>
+      </defs>
+      <rect width="420" height="340" fill="url(#sky)" />
+      <circle cx="340" cy="62" r="30" fill="url(#sun)" opacity="0.9" />
+      {sunAngles.map((angle, i) => {
+        const rad = (angle * Math.PI) / 180;
+        return <line key={i}
+          x1={340 + Math.cos(rad) * 37} y1={62 + Math.sin(rad) * 37}
+          x2={340 + Math.cos(rad) * 50} y2={62 + Math.sin(rad) * 50}
+          stroke="#fbbf24" strokeWidth="2.5" strokeLinecap="round" opacity="0.65" />;
+      })}
+      <g opacity="0.75">
+        <ellipse cx="80" cy="68" rx="30" ry="13" fill="#fff" />
+        <ellipse cx="105" cy="62" rx="22" ry="16" fill="#fff" />
+        <ellipse cx="57" cy="65" rx="18" ry="11" fill="#fff" />
+      </g>
+      <g opacity="0.5">
+        <ellipse cx="200" cy="46" rx="22" ry="9" fill="#fff" />
+        <ellipse cx="220" cy="42" rx="16" ry="12" fill="#fff" />
+      </g>
+      <rect x="0" y="272" width="420" height="68" fill="#d1fae5" />
+      <rect x="0" y="292" width="420" height="48" fill="#a7f3d0" />
+      <rect x="82" y="176" width="238" height="108" fill="url(#wall)" rx="3" />
+      <polygon points="320,176 360,156 360,264 320,284" fill="#fcd34d" opacity="0.55" />
+      <polygon points="67,181 210,101 353,181" fill="#b45309" />
+      <polygon points="353,181 393,161 210,81 210,101" fill="#92400e" opacity="0.75" />
+      <g transform="rotate(-18, 210, 142)">
+        {[0,1,2].map(i => (
+          <g key={"r1"+i}>
+            <rect x={131+i*52} y={129} width={46} height={28} fill="url(#panel)" rx="2" />
+            <line x1={131+i*52+15} y1={129} x2={131+i*52+15} y2={157} stroke="#60a5fa" strokeWidth="0.6" opacity="0.45" />
+            <line x1={131+i*52+31} y1={129} x2={131+i*52+31} y2={157} stroke="#60a5fa" strokeWidth="0.6" opacity="0.45" />
+            <line x1={131+i*52} y1={143} x2={131+i*52+46} y2={143} stroke="#60a5fa" strokeWidth="0.6" opacity="0.45" />
+            <rect x={131+i*52+2} y={131} width={8} height={4} fill="#93c5fd" opacity="0.35" rx="1" />
+          </g>
+        ))}
+        {[0,1,2].map(i => (
+          <g key={"r2"+i}>
+            <rect x={131+i*52} y={161} width={46} height={28} fill="url(#panel)" rx="2" />
+            <line x1={131+i*52+15} y1={161} x2={131+i*52+15} y2={189} stroke="#60a5fa" strokeWidth="0.6" opacity="0.45" />
+            <line x1={131+i*52+31} y1={161} x2={131+i*52+31} y2={189} stroke="#60a5fa" strokeWidth="0.6" opacity="0.45" />
+            <line x1={131+i*52} y1={175} x2={131+i*52+46} y2={175} stroke="#60a5fa" strokeWidth="0.6" opacity="0.45" />
+            <rect x={131+i*52+2} y={163} width={8} height={4} fill="#93c5fd" opacity="0.35" rx="1" />
+          </g>
+        ))}
+      </g>
+      <rect x="183" y="231" width="35" height="53" fill="#92400e" rx="3" />
+      <circle cx="213" cy="258" r="3" fill="#fbbf24" />
+      <rect x="103" y="211" width="43" height="35" fill="#bae6fd" rx="3" />
+      <line x1="124" y1="211" x2="124" y2="246" stroke="#7dd3fc" strokeWidth="1" />
+      <line x1="103" y1="228" x2="146" y2="228" stroke="#7dd3fc" strokeWidth="1" />
+      <rect x="258" y="211" width="43" height="35" fill="#bae6fd" rx="3" />
+      <line x1="279" y1="211" x2="279" y2="246" stroke="#7dd3fc" strokeWidth="1" />
+      <line x1="258" y1="228" x2="301" y2="228" stroke="#7dd3fc" strokeWidth="1" />
+      <g opacity="0.5">
+        <polyline points="328,82 309,118 317,118 298,148"
+          stroke="#fbbf24" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <polygon points="317,111 325,111 321,123" fill="#fbbf24" />
+      </g>
+      <rect x="29" y="250" width="8" height="26" fill="#92400e" rx="2" />
+      <ellipse cx="33" cy="242" rx="17" ry="19" fill="#166534" />
+      <ellipse cx="25" cy="250" rx="12" ry="13" fill="#15803d" />
+      <ellipse cx="41" cy="250" rx="12" ry="13" fill="#15803d" />
+      <rect x="374" y="254" width="8" height="22" fill="#92400e" rx="2" />
+      <ellipse cx="378" cy="246" rx="15" ry="17" fill="#166534" />
+      <ellipse cx="370" cy="253" rx="11" ry="12" fill="#15803d" />
+      <ellipse cx="386" cy="253" rx="11" ry="12" fill="#15803d" />
+      <rect x="9" y="108" width="118" height="52" rx="8" fill="#fff" opacity="0.93"
+        style={{filter:"drop-shadow(0 2px 8px rgba(0,0,0,0.07))"}} />
+      <text x="21" y="128" fontSize="9.5" fill="#a8a29e" fontFamily="sans-serif" fontWeight="700"
+        letterSpacing="0.07em">SAVINGS / YEAR</text>
+      <text x="21" y="149" fontSize="18" fill="#1c1917" fontFamily="sans-serif" fontWeight="700">₹32,000+</text>
+      <rect x="291" y="196" width="116" height="50" rx="8" fill="#fff" opacity="0.93"
+        style={{filter:"drop-shadow(0 2px 8px rgba(0,0,0,0.07))"}} />
+      <text x="303" y="215" fontSize="9.5" fill="#a8a29e" fontFamily="sans-serif" fontWeight="700"
+        letterSpacing="0.07em">CLEAN ENERGY</text>
+      <text x="303" y="236" fontSize="17" fill="#16a34a" fontFamily="sans-serif" fontWeight="700">5,400 kWh</text>
+    </svg>
+  );
+}
 
 // ── Input Form ─────────────────────────────────────────────────────────────────
 
@@ -440,8 +590,9 @@ function InputForm({ onResult, notViableReason, onClearNotViable }) {
   };
 
   return (
-    <div style={S.page}>
-      <div style={S.container}>
+    <div style={S.formPage}>
+      {/* ── Left column: form ── */}
+      <div style={S.formCol}>
         <div style={S.logo}>Novatra Solar</div>
 
         <h1 style={S.h1}>Is solar right<br />for your home?</h1>
@@ -577,7 +728,19 @@ function InputForm({ onResult, notViableReason, onClearNotViable }) {
         <button style={S.btn(loading)} onClick={handleSubmit} disabled={loading}>
           {loading ? "Analysing…" : "Run analysis →"}
         </button>
+      </div>{/* end formCol */}
+
+      {/* ── Right column: illustration ── */}
+      <div style={S.illustrationCol}>
+        <RooftopIllustration />
+        <div style={S.captionTitle}>Your roof, working for you</div>
+        <p style={S.captionSub}>
+          A typical Indian household with rooftop solar generates enough
+          to cover 100–120% of annual consumption — and earns back the
+          investment in under 12 years.
+        </p>
       </div>
+
     </div>
   );
 }
